@@ -7,10 +7,18 @@ allows adding flexible list items as IRRE records to any content element.
 
 ## Installation
 
-Add the extension to your project by installing and adding the TypoScript setup to your site-Extension setup:
+Add the extension to your project by installing it and adding the site set `b13/listelements` as a dependency of
+your site set (or selecting it in the site configuration):
+
+```yaml
+dependencies:
+  - b13/listelements
+```
+
+If you do not use site sets, import the TypoScript setup in your site extension instead:
 
 ```
-@import 'EXT:listelements/Configuration/TypoScript/setup.typoscript'
+@import 'EXT:listelements/Configuration/Sets/listelements/setup.typoscript'
 ```
 
 This adds the configuration for adding the list items as an array `listitems` to the variables available for your 

@@ -1,6 +1,6 @@
 
 @import 'EXT:fluid_styled_content/Configuration/TypoScript/setup.typoscript'
-@import 'EXT:listelements/Configuration/TypoScript/setup.typoscript'
+@import 'EXT:listelements/Configuration/Sets/listelements/setup.typoscript'
 page = PAGE
 page.10 = FLUIDTEMPLATE
 page.10 {
