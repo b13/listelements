@@ -11,6 +11,19 @@ jobs:
         TYPO3: [ '13', '14' ]
         php: [ '8.2', '8.5']
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - name: Checkout
         uses: actions/checkout@v2
@@ -20,9 +33,6 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           tools: composer:v2
-
-      - name: Start MySQL
-        run: sudo /etc/init.d/mysql start
 
       - name: Validate composer.json and composer.lock
         run: composer validate
