@@ -103,7 +103,8 @@ fields like the language uid saved for all list items.
 
 ## Credits
 
-List Elements is maintained by [b13 GmbH](https://b13.com/?utm_source=listelements&utm_medium=readme), Stuttgart, Germany.
+List Elements was created by David Steeb and is maintained by
+[b13 GmbH](https://b13.com/?utm_source=listelements&utm_medium=readme), Stuttgart, Germany.
 
 [Find more TYPO3 extensions we have developed](https://b13.com/useful-typo3-extensions-from-b13-to-you?utm_source=listelements&utm_medium=readme)
 that help us deliver value in client projects. As part of our work, we focus on
