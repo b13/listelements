@@ -1,10 +1,54 @@
-# Changelog 
+# Changelog
 
-This extension is still in beta. While we are using it in testing and production environments, there are still things
-that might change as feedback and experiences from real-life use cases come in. Here's a list of recent breaking
-changes.
+All notable changes to `b13/listelements` are documented in this file.
 
-## Version 0.2.0
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Versions before 2.0.0 are not listed, except the migration notes for 0.2.0 below.
+
+## [Unreleased]
+
+## [2.0.2] — 2026-12-03
+
+### Fixed
+
+- **Extension icon no longer recolours other icons.** The backend renders SVG
+  icons inline, so the icon's `<style>` block changed the colours of other icons
+  on the page. The icon now carries its colours as attributes and looks the same.
+
+### Documentation
+
+- **Correct TypoScript path in the README.** The README now describes the site
+  set `b13/listelements` as the default and
+  `Configuration/Sets/listelements/setup.typoscript` for a plain `@import`.
+  The old path `Configuration/TypoScript/setup.typoscript` no longer exists.
+- README credits and links updated.
+
+## [2.0.1] — 2026-10-14
+
+### Changed
+
+- **TYPO3 v14 requires 14.3 or later.** Supported are TYPO3 v13.4 LTS and v14.3.
+- New extension icon.
+
+## [2.0.0] — 2026-02-13
+
+### Added
+
+- **Support for TYPO3 v14.**
+- README section on using the list items with the `record-transformation` data
+  processor instead of the site set.
+
+### Removed
+
+- **[!!!] Support for TYPO3 v11 and v12.** Supported are TYPO3 v13.4 LTS and v14.
+- **[!!!] Static TypoScript template and `Configuration/TypoScript/setup.typoscript`.**
+  Add the site set `b13/listelements` to your site, or import
+  `EXT:listelements/Configuration/Sets/listelements/setup.typoscript`.
+- **[!!!] The `tt_content_drawItem` hook class `B13\Listelements\Hooks\DrawItem`.**
+  The backend preview uses the `PageContentPreviewRenderingEvent` listener.
+
+## [0.2.0]
 
 ### Renaming of database tables and fields
 
