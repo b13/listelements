@@ -1,14 +1,80 @@
-# EXT:listelements #
+# EXT:listelements
 
-## About this extension
+Adds flexible list items to any content element. The extension adds the field `tx_listelements_list` to
+`tt_content`, and editors add the items as inline (IRRE) records of the table `tx_listelements_item`, right inside
+the content element.
 
-This extension adds list items to tt_content. It adds a database field `tx_listelements_list` to `tt_content` that 
-allows adding flexible list items as IRRE records to any content element.
+Each item can use these fields: `header`, `subheader`, `layout`, `text`, `bodytext`, `images`, `assets`, `link`,
+`linklabel`, and `linkconfig`. You decide per content element type which of them editors see.
+
+## Requirements
+
+- TYPO3 v13.4 LTS or v14.3
+- PHP as required by your TYPO3 version
 
 ## Installation
 
-Add the extension to your project by installing it and adding the site set `b13/listelements` as a dependency of
-your site set (or selecting it in the site configuration):
+```bash
+composer require b13/listelements
+```
+
+Then update the database schema to create the table `tx_listelements_item` and the field
+`tt_content.tx_listelements_list`.
+
+## Add a List to a Content Element Type
+
+The field is not shown anywhere until you add it to a content element type. The item records have no fields of
+their own either: you choose them per type with `overrideChildTca`. Always include the palette `hiddenpalette`; it
+holds the hidden flag and the language fields, and without it translated items are not saved correctly.
+
+```php
+// Configuration/TCA/Overrides/tt_content.php of your site extension
+$GLOBALS['TCA']['tt_content']['types']['my_teaser_list']['showitem'] .= ',tx_listelements_list';
+$GLOBALS['TCA']['tt_content']['types']['my_teaser_list']['columnsOverrides']['tx_listelements_list'] = [
+    'config' => [
+        'overrideChildTca' => [
+            'types' => [
+                '0' => [
+                    'showitem' => 'header,bodytext,images,--palette--;;linklabel,--palette--;;hiddenpalette',
+                ],
+            ],
+        ],
+    ],
+];
+```
+
+The palettes `linklabel` (link and link label) and `linklabelconfig` (link, label, and link configuration) are
+available for the link fields.
+
+## Render the List Items
+
+### With `record-transformation` (Recommended)
+
+If your content element type uses the `record-transformation` data processor, TYPO3 resolves the items for you and
+the site set of this extension is not needed:
+
+```typoscript
+tt_content.my_teaser_list.dataProcessing.10 = record-transformation
+```
+
+The items are available as `{record.tx_listelements_list}`, with their fields and file references as properties:
+
+```html
+<f:for each="{record.tx_listelements_list}" as="item">
+    <h3>{item.header}</h3>
+    <f:for each="{item.images}" as="image">
+        <f:image image="{image}" />
+    </f:for>
+</f:for>
+```
+
+See the [RecordTransformationProcessor](https://docs.typo3.org/m/typo3/reference-typoscript/main/en-us/DataProcessing/RecordTransformationProcessor.html)
+in the TypoScript reference.
+
+### With the Site Set
+
+For content element types that build on `lib.contentElement`, for example Fluid Styled Content, add the site set
+`b13/listelements` as a dependency of your site set (or select it in the site configuration):
 
 ```yaml
 dependencies:
@@ -17,97 +83,65 @@ dependencies:
 
 If you do not use site sets, import the TypoScript setup in your site extension instead:
 
-```
+```typoscript
 @import 'EXT:listelements/Configuration/Sets/listelements/setup.typoscript'
 ```
 
-This adds the configuration for adding the list items as an array `listitems` to the variables available for your 
-content element's Fluid template, like this:
+The site set adds a data processor to `lib.contentElement`. Every content element with list items then gets the
+variable `{listitems}`. Each entry holds the raw record in `data` and the processed file references in `listimages`
+and `listassets`:
 
-```
+```html
 <f:for each="{listitems}" as="item">
-    ...    
+    <h3>{item.data.header}</h3>
+    <f:for each="{item.listimages}" as="image">
+        <f:image image="{image}" />
+    </f:for>
 </f:for>
 ```
 
-### alternative: record-transformation dataProcessing
+## Backend Preview
 
-if you use record-transformation dataProcessing for your content-elements the EXT:listelements Site-Set (the TypoScript) is not required
-you can do
+The extension does not ship preview templates. It makes the items available to the Fluid template you configure
+for the page module preview, and how depends on the TYPO3 version.
 
-    tt_content.<my-ce>.dataProcessing.10 = record-transformation
+**TYPO3 v14:** The page module uses the Record API, so the items are available as
+`{record.tx_listelements_list}`, just like with `record-transformation` in the frontend. The extension's listener
+is not used ([Breaking change #92434](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.0/Breaking-92434-UseRecordAPIInPageModulePreviewRendering.html)).
 
-then you have adapt your templates, e.g.
+**TYPO3 v13:** A listener on `PageContentPreviewRenderingEvent` resolves the items into `{listitems}`. Each item is
+the raw record, with its file references in `processedImages` and `processedAssets`.
 
-```
-<f:for each="{record.tx_listelements_list}" as="item">
-    ...    
-</f:for>
-```
-
-and also the items self, e.g.
-
-    {item.header}
-    {item.images}
-
-instead of
-
-    {item.data.header}
-    {item.listimages}
-
-s. https://docs.typo3.org/m/typo3/reference-typoscript/main/en-us/DataProcessing/RecordTransformationProcessor.html
-
-## Backend PageLayoutView preview
-
-This extension adds a PageContentPreviewRendering Listener to resolve ListItems (and if needed further Relations to asses/images) to allow customized display using Fluid templates for the backend Page
-Layout View. 
-
-For TYPO3 Version > 12 the Listener is not required anymore, because TYPO3 use the Record Api to resolve relations automatically.
-
-For TYPO3 Version > 13 the Listener is not used anymore (because the Event changed)
-
-s. https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.0/Breaking-92434-UseRecordAPIInPageModulePreviewRendering.html
-
-Migrate or BE-Templates
-
-old:
+A preview template for both versions:
 
 ```html
-<ul>
-	<f:for each="{listitems}" as="item">
-		<li>
-			{item.header}
-			<f:if condition="{item.processedImages}">
-				<f:for each="{item.processedImages}" as="image">
-					<f:image src="{image.uid}" treatIdAsReference="true"/>
-				</f:for>
-			</f:if>
-		</li>
-	</f:for>
-</ul>
-```
-
-new:
-
-```html
+<!-- TYPO3 v14 -->
 <ul>
     <f:for each="{record.tx_listelements_list}" as="item">
         <li>
             {item.header}
-            <f:if condition="{item.images}">
-                <f:for each="{item.images}" as="image">
-                    <f:image src="{image.uid}" treatIdAsReference="true"/>
-                </f:for>
-            </f:if>
+            <f:for each="{item.images}" as="image">
+                <f:image image="{image}" />
+            </f:for>
+        </li>
+    </f:for>
+</ul>
+
+<!-- TYPO3 v13 -->
+<ul>
+    <f:for each="{listitems}" as="item">
+        <li>
+            {item.header}
+            <f:for each="{item.processedImages}" as="image">
+                <f:image image="{image}" />
+            </f:for>
         </li>
     </f:for>
 </ul>
 ```
 
-## Important info on configuration
-
-Remember to add the `hiddenpalette` to all `showitems`-configuration for your own content elements to have invisible
-fields like the language uid saved for all list items.
+When you update from TYPO3 v13 to v14, move your preview templates from `{listitems}` and `processedImages` to
+`{record.tx_listelements_list}` and `images`.
 
 ## Credits
 
