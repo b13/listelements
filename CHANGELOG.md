@@ -8,6 +8,13 @@ Versions before 2.0.0 are not listed, except the migration notes for 0.2.0 below
 
 ## [Unreleased]
 
+### Documentation
+
+- **README restructured.** It explains how to add the list field to a content
+  element type with `overrideChildTca`, recommends record-transformation for
+  rendering, and describes the backend preview separately for TYPO3 v13 and v14.
+- Link to the current TYPO3 extensions page on b13.com.
+
 ## [2.0.2] — 2026-12-03
 
 ### Fixed
