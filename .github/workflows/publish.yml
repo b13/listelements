@@ -10,6 +10,8 @@ jobs:
     name: Publish new version to TER
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
 
@@ -29,8 +31,10 @@ jobs:
 
       - name: Get comment
         id: get-comment
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          comment=$(git tag -n10 -l "${{ steps.get-version.outputs.version }}" | sed "s/^[0-9.]*[ ]*//g")
+          comment=$(gh release view "${{ steps.get-version.outputs.version }}" --repo "${GITHUB_REPOSITORY}" --json body --jq .body 2>/dev/null | tr -d '\r' || true)
           if [[ -z "${comment// }" ]]; then
             comment="Released version ${{ steps.get-version.outputs.version }}"
           fi
@@ -50,4 +54,6 @@ jobs:
         run: composer global require typo3/tailor --prefer-dist --no-progress --no-suggest
 
       - name: Publish to TER
-        run: php ~/.composer/vendor/bin/tailor ter:publish --comment "${{ steps.get-comment.outputs.comment }}" ${{ steps.get-version.outputs.version }}
+        env:
+          COMMENT: ${{ steps.get-comment.outputs.comment }}
+        run: php ~/.composer/vendor/bin/tailor ter:publish --comment "${COMMENT}" ${{ steps.get-version.outputs.version }}
