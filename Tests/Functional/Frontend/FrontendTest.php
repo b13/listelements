@@ -142,6 +142,25 @@ class FrontendTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function filesAreRenderedInWorkspace(): void
+    {
+        $context = (new InternalRequestContext())->withWorkspaceId(1)->withBackendUserId(1);
+        self::assertSame(
+            'changed-files[image ws][asset ws] added-file[added ws] deleted-file other-workspace[other live] new-item[new ws]',
+            $this->renderFiles($context)
+        );
+    }
+
+    #[Test]
+    public function workspaceFilesAreNotRenderedInNonWorkspace(): void
+    {
+        self::assertSame(
+            'changed-files[image live][asset live] added-file deleted-file[deleted live] other-workspace[other live] deleted-item[item live]',
+            $this->renderFiles(new InternalRequestContext())
+        );
+    }
+
+    #[Test]
     public function pageItemIsRendered(): void
     {
         $this->importCSVDataSet(__DIR__ . '/../Fixture/page.csv');
@@ -156,6 +175,21 @@ class FrontendTest extends FunctionalTestCase
         $body = (string)$response->getBody();
         $body = $this->prepareContent($body);
         self::assertStringContainsString('listitem-header', $body);
+    }
+
+    protected function renderFiles(InternalRequestContext $context): string
+    {
+        $this->importCSVDataSet(__DIR__ . '/../Fixture/be_users.csv');
+        $this->importCSVDataSet(__DIR__ . '/../Fixture/workspace_files.csv');
+        $this->setUpFrontendRootPage(
+            1,
+            [
+                'constants' => ['EXT:listelements_example/Configuration/TypoScript/constants.typoscript'],
+                'setup' => ['EXT:listelements_example/Configuration/TypoScript/setup.typoscript'],
+            ]
+        );
+        $response = $this->executeFrontendSubRequest(new InternalRequest('http://localhost/'), $context);
+        return trim($this->prepareContent((string)$response->getBody()));
     }
 
     /**

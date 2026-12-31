@@ -1,0 +1,6 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:if condition="{listitems}">
+<f:then><f:comment>TYPO3 v13</f:comment><f:for each="{listitems}" as="item">{item.header}<f:for each="{item.processedImages}" as="file">[{file.title}]</f:for><f:for each="{item.processedAssets}" as="file">[{file.title}]</f:for> </f:for></f:then>
+<f:else><f:comment>TYPO3 v14</f:comment><f:for each="{record.tx_listelements_list}" as="item">{item.header}<f:for each="{item.images}" as="file">[{file.title}]</f:for><f:for each="{item.assets}" as="file">[{file.title}]</f:for> </f:for></f:else>
+</f:if>
+</html>
