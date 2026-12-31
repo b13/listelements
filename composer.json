@@ -22,7 +22,7 @@
       "web-dir": ".Build/Web",
       "app-dir": ".Build",
       "extension-key": "listelements",
-      "version": "2.0.2"
+      "version": "2.0.3"
     }
   },
   "minimum-stability": "dev",
