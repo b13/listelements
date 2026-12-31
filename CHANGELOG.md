@@ -8,6 +8,15 @@ Versions before 2.0.0 are not listed, except the migration notes for 0.2.0 below
 
 ## [Unreleased]
 
+## [2.0.3] — 2026-12-31
+
+### Changed
+
+- **Links to the extension page.** Packagist and the TYPO3 Extension Repository
+  now link to the List Elements page on b13.com, the source code, and the issue
+  tracker.
+- Extension icon file updated; it looks the same.
+
 ### Documentation
 
 - **README restructured.** It explains how to add the list field to a content
