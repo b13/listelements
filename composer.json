@@ -2,6 +2,12 @@
   "name": "b13/listelements",
   "type": "typo3-cms-extension",
   "description": "Adds list elements to tt_content",
+  "homepage": "https://b13.com/typo3-extensions/listelements?utm_source=packagist&utm_medium=referral&utm_campaign=listelements",
+  "support": {
+    "docs": "https://b13.com/typo3-extensions/listelements?utm_source=packagist&utm_medium=referral&utm_campaign=listelements",
+    "source": "https://github.com/b13/listelements",
+    "issues": "https://github.com/b13/listelements/issues"
+  },
   "license": [
     "GPL-2.0-or-later"
   ],
